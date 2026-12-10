@@ -1,0 +1,111 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="屏隐 · 批量处理" Width="1036" Height="680" MinWidth="815" MinHeight="495"
+        WindowStartupLocation="CenterOwner" Background="#F1F5F4" Foreground="#183438"
+        FontFamily="Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True" AllowDrop="True"
+        TextOptions.TextFormattingMode="Display">
+  <Grid Background="#F1F5F4">
+    <Grid.RowDefinitions><RowDefinition Height="72"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="White" BorderBrush="#D6E1DE" BorderThickness="0,0,0,1" Padding="22,0">
+      <DockPanel>
+        <Button x:Name="AddFiles" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="＋ 添加图片" Padding="16,8" VerticalAlignment="Center" ToolTip="选择一张或多张本地图片 (Ctrl+O)"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Background="#104C47" Width="36" Height="36" CornerRadius="9" Margin="0,0,12,0">
+            <Viewbox Margin="8"><Canvas Width="24" Height="24">
+              <Path Data="M2,7 L17,7 17,21 2,21 Z M7,3 L22,3 22,17" Stroke="#B6ECD6" StrokeThickness="2" StrokeLineJoin="Round"/>
+              <Path Data="M5,12 H13 M5,16 H11" Stroke="White" StrokeThickness="2"/>
+            </Canvas></Viewbox>
+          </Border>
+          <TextBlock Text="批量处理" FontSize="22" FontWeight="Bold"/>
+          <TextBlock Text="本机识别" Margin="14,0,0,0" Foreground="#526D70" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border Grid.Row="1" Background="White" CornerRadius="8" BorderBrush="#D6E1DE" BorderThickness="1" Margin="18,16,18,0" Padding="13,8">
+      <WrapPanel x:Name="Defaults" VerticalAlignment="Center">
+        <TextBlock Text="新图片设置" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,3,16,3"/>
+        <TextBlock Text="范围" VerticalAlignment="Center" Foreground="#526D70" Margin="0,0,5,0"/>
+        <ComboBox x:Name="DefaultScope" Width="115" SelectedIndex="0" Margin="0,2,13,2">
+          <ComboBoxItem Content="仅数字"/><ComboBoxItem Content="数字和文字"/>
+        </ComboBox>
+        <TextBlock Text="数字" VerticalAlignment="Center" Foreground="#526D70" Margin="0,0,5,0"/>
+        <ComboBox x:Name="DefaultNumbers" Width="110" SelectedIndex="0" Margin="0,2,13,2">
+          <ComboBoxItem Content="随机改数"/><ComboBoxItem Content="替换文字"/><ComboBoxItem Content="实色遮盖"/>
+        </ComboBox>
+        <StackPanel x:Name="DefaultWordsRow" Orientation="Horizontal" Visibility="Collapsed">
+          <TextBlock Text="文字" Foreground="#526D70" VerticalAlignment="Center" Margin="0,0,5,0"/>
+          <ComboBox x:Name="DefaultWords" Width="108" SelectedIndex="0" Margin="0,2,13,2">
+            <ComboBoxItem Content="替换文字"/><ComboBoxItem Content="实色遮盖"/>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel x:Name="DefaultSubRow" Orientation="Horizontal" Visibility="Collapsed">
+          <TextBlock Text="替换为" Foreground="#526D70" VerticalAlignment="Center" Margin="0,0,5,0"/>
+          <TextBox x:Name="DefaultSub" Width="95" Text="示例文本" MaxLength="32" Margin="0,2,0,2"/>
+        </StackPanel>
+      </WrapPanel>
+    </Border>
+    <Border Grid.Row="2" Background="White" CornerRadius="9" BorderBrush="#D6E1DE" BorderThickness="1" Margin="18,12" Padding="13,10">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition/></Grid.RowDefinitions>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <CheckBox x:Name="CheckAll" Content="全选" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Button x:Name="Retry" Style="{DynamicResource Quiet}" Content="重试失败项"/>
+            <Button x:Name="Remove" Style="{DynamicResource Quiet}" Content="移除所选行"/>
+          </StackPanel>
+          <TextBlock x:Name="QueueTitle" Text="图片列表" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Grid Grid.Row="1">
+          <DataGrid x:Name="Queue" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                    SelectionMode="Single" SelectionUnit="FullRow" CanUserAddRows="False" CanUserDeleteRows="False"
+                    CanUserReorderColumns="False" CanUserSortColumns="False" CanUserResizeRows="False"
+                    EnableRowVirtualization="True" RowHeight="39" ColumnHeaderHeight="32" BorderThickness="0"
+                    Background="White" RowBackground="White" AlternatingRowBackground="#F8FAF9" GridLinesVisibility="None">
+            <DataGrid.Resources>
+              <Style TargetType="DataGridColumnHeader"><Setter Property="Padding" Value="6,3"/><Setter Property="Background" Value="#EDF3F0"/><Setter Property="Foreground" Value="#506A65"/><Setter Property="BorderThickness" Value="0"/></Style>
+              <Style TargetType="DataGridCell">
+                <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="5,2"/>
+                <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#DCEFE8"/><Setter Property="Foreground" Value="#183438"/></Trigger></Style.Triggers>
+              </Style>
+              <Style x:Key="CellText" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="6,0"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+            </DataGrid.Resources>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="导出" Width="45"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                <CheckBox IsChecked="{Binding Included, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="纳入批量导出" AutomationProperties.Name="{Binding Filename}"/>
+              </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="原图" Width="2*" MinWidth="125"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                <TextBlock Style="{StaticResource CellText}" Text="{Binding Filename}" ToolTip="{Binding Location}"/>
+              </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+              <DataGridTextColumn Header="原始尺寸" Width="111" Binding="{Binding Size}" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTextColumn Header="选区 / 总数" Width="86" Binding="{Binding Regions}" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTextColumn Header="状态" Width="95" Binding="{Binding StateText}" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTemplateColumn Header="输出文件 / 提示" Width="1.35*"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                <TextBlock Style="{StaticResource CellText}" Text="{Binding ResultText}" ToolTip="{Binding ResultTip}"/>
+              </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="操作" Width="62"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                <Button Tag="Review" Content="复核" IsEnabled="{Binding CanOpen}" Style="{DynamicResource Quiet}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel x:Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+            <TextBlock Text="将多张截图拖到这里" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            <TextBlock Text="或点击「添加图片」，用 Ctrl 或 Shift 多选文件。" Margin="0,7,0,0" Foreground="#526D70"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+    <Border Grid.Row="3" Background="White" BorderBrush="#D6E1DE" BorderThickness="0,1,0,0" Padding="20,11">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+          <Button x:Name="Stop" Style="{DynamicResource Quiet}" Content="停止导出" Visibility="Collapsed" Margin="0,0,8,0"/>
+          <Button x:Name="StartReview" Content="逐张复核" Margin="0,0,8,0" Padding="12,8"/>
+          <Button x:Name="Export" Style="{DynamicResource Primary}" Content="批量导出 PNG" Padding="15,8"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="Summary" FontWeight="SemiBold" Text="等待添加图片"/>
+          <TextBlock x:Name="BatchStatus" Margin="0,3,0,0" FontSize="12" Foreground="#526D70" TextWrapping="Wrap" Text="按原始分辨率逐张处理，导出文件自动编号。"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

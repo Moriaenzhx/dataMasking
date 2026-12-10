@@ -1,0 +1,12 @@
+# Windows build output
+/*.exe
+/*.exe.*.previous
+/.screenprivacy-*.exe
+
+# Keep working screenshots out of the repository.
+*.png
+*.jpg
+*.jpeg
+*.bmp
+!docs/images/greenhouse-comparison.png
+!docs/images/greenhouse-sample.png
